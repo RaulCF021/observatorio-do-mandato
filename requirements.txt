@@ -1,0 +1,1 @@
+-r consulta_camara/requirements.txt

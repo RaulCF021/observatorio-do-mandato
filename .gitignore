@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+
+site-publico/
+.integration-upstream/
+var/
+.env
+.env.*
+!.env.example
+premium-audit.json

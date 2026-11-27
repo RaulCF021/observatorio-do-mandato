@@ -1,0 +1,59 @@
+# Instância própria. Não reutilizar o compose, volumes ou hostname do curso.
+name: observatorio
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/observatorio.Dockerfile
+    restart: unless-stopped
+    ports: ["127.0.0.1:18184:8000"]
+    networks:
+      default: {}
+      edge:
+        aliases: [observatorio-api]
+    environment:
+      OBS_CONSULTA_DATA_DIR: /data/consulta
+      OBS_OPENAI_KEY_FILE: /run/secrets/openai-key
+      OBS_CONSULTA_REQUIRE_AI: '1'
+      OBS_ALLOWED_ORIGINS: https://observatorio-do-mandato.stripypansy2.chatgpt.site
+      OBS_DATASETS_DIR: /data/datasets
+    volumes:
+      - ${OBS_DATA_PATH:?Defina o diretório próprio do Observatório}:/data
+      - ${OBS_KEY_PATH:?Defina o arquivo da chave desta instalação}:/run/secrets/openai-key:ro
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    cpus: 1.0
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/consulta/health',timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '2'}
+  coleta:
+    image: observatorio-api:latest
+    restart: unless-stopped
+    command: [python, /jobs/schedule_data.py, /datasets]
+    environment:
+      TZ: America/Sao_Paulo
+      PYTHONUNBUFFERED: '1'
+    volumes:
+      - ${OBS_DATA_PATH:?Defina o diretório próprio do Observatório}/datasets:/datasets
+      - ../jobs:/jobs:ro
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    cpus: 0.75
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '2'}
+networks:
+  edge:
+    external: true
+    name: alma_edge

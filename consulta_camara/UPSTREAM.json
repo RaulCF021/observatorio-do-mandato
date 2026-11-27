@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/RaulCF021/consulta-camara-ia",
+  "commit": "d9d2dc12f1e0ea06df19170f2d4d6579d341378c",
+  "adaptation": "Imports internos convertidos em relativos. Configuração e HTTP pertencem ao adaptador consulta_api.py.",
+  "original_sha256": {
+    "agente.py": "531271fc0b6a967c8ee9bff096b17b67fee054b06a0b5b2ffd99e3ec35bbdc87",
+    "atualizar_fontes.py": "9e045e8fa488ea215eea215a16487f6d978b9e36dd823877404e91183d272df0",
+    "camara.py": "14735a0310f560074a7a4149e98fe5abd0ab6b6ba4e88b5586b299470a269ead",
+    "capacidades.py": "352aaa33c163241e1584834fd8528d16dec2dba234e155731086f5e5ac488abf",
+    "catalogo.py": "be52b2732040f4d14642e33f60c4739ee8475a61d66eb40cfaf2950c5be1c172",
+    "contexto_consultas.py": "97f44966f551e1c6d31c6ae59e17036c5e5dc351e1e46f5f9881a181780a46d2",
+    "contratos.py": "1601c743af615307d6bdb6367b7d86ddb0ccb2a351fe656aa6c5ebb2860a9537",
+    "dados_legislativos.py": "ee3aef7cef2d4fcb78460da43d33cc5942039e609619d28b54ec543fbeb43807",
+    "ferramentas.py": "89badff27bad5d5af3a5290c7e41ee38b250a1e09b33b74600f0f2ff920abaa9",
+    "filtros.py": "85bfe7bc6d01e705808f4a8b3e5629e66e4e06de849e6a037428e8d3e59924a1",
+    "fontes.py": "54f62b52e9316f18e2b1865cb88727500c3b147bcfa3e57f6c18fd0562a608bf",
+    "formatacao_catalogo.py": "2ed54bce3b25b091eec0c4dbc2c6ff44f8c3f76221be82d878921948c9a33c16",
+    "frequencia.py": "73c2c6a44ec18703ab0de23df57ea631c8a59b50806615158873d533468afc4c",
+    "intencao_temporal.py": "dd3d1330f64948a2ecb49467d5c5212c3471536a07b03f528256cca65c8b47cf",
+    "modelos.py": "f442ceafc37622bee3081209101414452847be47c3413d8a80ce7933be807380",
+    "nucleo.py": "d2ff45b6f8c3e6e421b9c4b89625c729cdb85082517e14ff71d1e7e40e7f389e",
+    "operacao.py": "3bc13e50f70808e2727481b8fd548e4b62a3d7aae892f7e8796f5c659cbe1bab",
+    "periodos.py": "02cd9aef2e4bddb76bcfd99346dc5c7ed8cc679d8f366bece6331bc85c037258",
+    "planejamento_dados.py": "bc46ee4792fc1e77ebb72d80e1631cb25c230783e2a257d3e33c91556b670c32",
+    "prompts.py": "b1450da1efa6b9f45581b47c4702a98e4467403780904b1ab53e628f6bffb9d0",
+    "publicacao.py": "1cc853132eccb4d7581adb83700f500506956c6f6b31b6292ced236ef4a5a110",
+    "referencias_proposta.py": "882406cb3e83f8de735539b90ef921a4915577be6fef56bfa186d7a12d51d7a3",
+    "retencao.py": "6e77357f5ea63a4ba03d778210b8be3e12befdd21c70e43f42d0e81fe6bfcf5d",
+    "votacoes_recentes.py": "4de06943825de6f79fe0b34c59ffc770e8d3e5b61712ddc837002d3ee9eadf36"
+  }
+}
