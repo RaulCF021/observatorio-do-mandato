@@ -59,14 +59,14 @@ async function render(){
   const {signal}=controller;
   const [raw,query=""]=location.hash.slice(1).split("?");
   const path=raw||"pesquisa", [view,id]=path.split("/"), params=new URLSearchParams(query);
-  const titles={senadomateria:"Projeto no Senado",atividade:"Indicadores dos deputados",senadopropostas:"Propostas do Senado",pesquisa:"Pesquisa",mapa:"Mapa",senadopainel:"Raio-X dos senadores",senadocomparar:"Comparar senadores",senado:"Senadores",senador:"Perfil do senador",senadovotos:"Votações do Senado",senadovoto:"Votação do Senado",painel:"Raio-X dos deputados",comparar:"Comparar mandatos",deputados:"Explorar deputados",propostas:"Buscar propostas",votacoes:"Decisões da Câmara",deputado:"Ficha do mandato",proposta:"Ficha da proposta",votacao:"Votação nominal",despesas:"Despesas do mandato"};
+  const titles={confere:"Confere esse voto?",senadomateria:"Projeto no Senado",atividade:"Indicadores dos deputados",senadopropostas:"Propostas do Senado",pesquisa:"Pesquisa",mapa:"Mapa",senadopainel:"Raio-X dos senadores",senadocomparar:"Comparar senadores",senado:"Senadores",senador:"Perfil do senador",senadovotos:"Votações do Senado",senadovoto:"Votação do Senado",painel:"Raio-X dos deputados",comparar:"Comparar mandatos",deputados:"Explorar deputados",propostas:"Buscar propostas",votacoes:"Decisões da Câmara",deputado:"Ficha do mandato",proposta:"Ficha da proposta",votacao:"Votação nominal",despesas:"Despesas do mandato"};
   if(!Object.hasOwn(titles,view) || (id && !/^\d+(-\d+)?$/.test(id))){location.hash="deputados";return;}
   if(view==="despesas"&&!params.has("ano"))params.set("ano",new Date().getFullYear());
   if(view==="mapa"&&params.has("q")){location.replace("#pesquisa?"+params);return;}
   if(view==="painel"&&params.size){location.replace("#atividade?"+params);return;}
   const isSenate=view.startsWith("senad");
-  const isHouse=!["mapa","pesquisa"].includes(view);
-  const active=isHouse?(isSenate?"senadopainel":"painel"):view;
+  const isHouse=!["mapa","pesquisa","confere"].includes(view);
+  const active=isHouse?(isSenate?"senadopainel":"painel"):(view==="confere"?"pesquisa":view);
   document.querySelectorAll(".primaryNav a").forEach(a=>{
     if(a.hash==="#"+active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
   });
@@ -91,6 +91,7 @@ async function render(){
   if(location.protocol==="file:"){result.innerHTML='Inicie a API conforme o README e abra <a href="http://127.0.0.1:8765/">o Observatório local</a>.';return;}
   const load=(p,q=new URLSearchParams())=>get(p,q,signal);
   try{
+    if(view==="confere"){await renderConfere(params,signal);return;}
     if(!isHouse){await renderAtlas(params,signal,view);return;}
     if(view.startsWith("senad")){await senate(view,id,params,signal);return;}
     if(view==="painel"){await chamberOverview(signal);return;}

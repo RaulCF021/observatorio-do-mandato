@@ -14,12 +14,13 @@ from fastapi import FastAPI, HTTPException, Path as Param, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from consulta_api import router as consulta_router, lifespan
+from consulta_api import router as consulta_router, confere_router, lifespan
 
 ROOT = Path(__file__).resolve().parent
 BASE = "https://dadosabertos.camara.leg.br/api/v2/"
 app = FastAPI(title="ObservatÃ³rio Â· Congresso", version="0.2", lifespan=lifespan)
 app.include_router(consulta_router)
+app.include_router(confere_router)
 DATASETS_ROOT = Path(os.getenv('OBS_DATASETS_DIR', str(ROOT / 'var' / 'datasets')))
 origins = [s.strip() for s in os.getenv('OBS_ALLOWED_ORIGINS', '').split(',') if s.strip()]
 if origins:
@@ -29,7 +30,7 @@ if origins:
 @app.middleware('http')
 async def private_chat_responses(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith('/api/consulta'):
+    if request.url.path.startswith(('/api/consulta', '/api/confere')):
         response.headers['Cache-Control'] = 'no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
     return response
@@ -147,7 +148,7 @@ def home():
 
 @app.get("/{asset}", include_in_schema=False)
 def static_asset(asset: str):
-    if asset not in {"index.html","consulta.js","dashboard.js","afinidade.js","senate.js","archive.js","atlas.js","today.js","timeline.js","evidence.js","nominal.js","demo.html","app.js","data.js","live.js","style.css","dm-sans-latin.woff2","dm-sans-license.txt","congresso.svg","README.md"}:
+    if asset not in {"index.html","consulta.js","confere.js","confere-records.js","dashboard.js","afinidade.js","senate.js","archive.js","atlas.js","today.js","timeline.js","evidence.js","nominal.js","demo.html","app.js","data.js","live.js","style.css","dm-sans-latin.woff2","dm-sans-license.txt","congresso.svg","README.md"}:
         raise HTTPException(404)
     return FileResponse(ROOT / asset)
 

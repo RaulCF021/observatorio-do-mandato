@@ -214,3 +214,23 @@ nav[hidden] { display:none; }
 #consultaChat button:disabled{cursor:wait;opacity:.6}
 #consultaChat .examples{flex-wrap:wrap;margin-top:14px}
 #consultaChat .examples button{text-align:left;white-space:normal}
+
+.confereEntry {display:flex;gap:1.5rem;align-items:center;justify-content:space-between;border-inline-start:3px solid var(--lime)}
+.confereEntry p,.confereSubject {max-width:78ch;overflow-wrap:anywhere}
+.confereAction {display:inline-block;flex:none;padding:.65rem .9rem;border:1px solid currentColor;border-radius:5px;text-decoration:none;font-weight:650}
+#confereMain {max-width:900px}
+#confereReview,.conferePick {border-top:1px solid var(--line);margin-top:1.3rem;padding-top:1.3rem}
+.confereFields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.conferePick {display:grid;gap:1rem}
+.conferePick label,.confereFields label {min-width:0}
+.conferePick button {justify-self:start}
+#cfMatches:not(:empty) {margin-top:1rem}
+.confereStamp {font-size:.9rem;color:var(--dim);margin-bottom:.5rem}
+.confereSheet h2 {font-size:clamp(1.8rem,4vw,2.8rem)}
+.conferePosition {border-inline-start:3px solid var(--lime);padding-inline-start:1rem;margin:1.1rem 0}
+.conferePosition>* {display:block}
+.conferePosition strong {font-size:clamp(1.6rem,4vw,2.6rem)}
+.confereSheet h3 {margin-top:1.5rem}
+.confereSheet .consultaActions {padding-top:1rem;border-top:1px solid var(--line)}
+#confereShareStatus {margin-top:.5rem;overflow-wrap:anywhere}
+@media(max-width:650px){.confereEntry{display:block}.confereAction{margin-top:1rem}.confereFields{grid-template-columns:minmax(0,1fr)}}

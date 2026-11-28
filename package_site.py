@@ -23,7 +23,7 @@ for job in ("refresh_data.py","collect.py","collect_legislative.py","collect_sen
     shutil.copy2(ROOT / job, jobs / job)
 shutil.copy2(ROOT / "ATUALIZACAO.md",BUILD.parent / "ATUALIZACAO.md")
 data = json.loads((ROOT / "public-data/mandatos.json").read_text(encoding="utf8"))
-assets = ["consulta.js","live.js","atlas.js","today.js","timeline.js","evidence.js","nominal.js","afinidade.js","dashboard.js","senate.js","archive.js","style.css","dm-sans-latin.woff2","dm-sans-license.txt","congresso.svg"]
+assets = ["consulta.js","confere-records.js","confere.js","live.js","atlas.js","today.js","timeline.js","evidence.js","nominal.js","afinidade.js","dashboard.js","senate.js","archive.js","style.css","dm-sans-latin.woff2","dm-sans-license.txt","congresso.svg"]
 for asset in assets:
     shutil.copy2(ROOT / asset, DEST / asset)
 html = (ROOT / "index.html").read_text(encoding="utf-8-sig")

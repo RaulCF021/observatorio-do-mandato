@@ -6,6 +6,16 @@ Plataforma de análise legislativa que reúne dados oficiais da Câmara dos Depu
 
 A coleta em Python roda quatro vezes ao dia na VPS. O FastAPI serve as edições validadas e o assistente de pesquisa. O frontend em JavaScript cruza votos do mesmo lote e mostra os registros que sustentam os gráficos. A análise de afinidade cobre a Câmara e usa um cálculo determinístico. O chat usa IA para interpretar perguntas e consultar dados oficiais da Câmara.
 
+## Confere esse voto?
+
+[Abrir o verificador de votos](https://observatorio-do-mandato.stripypansy2.chatgpt.site/?v=confere-20261128#confere). Na página inicial, a conversa **Pergunte à Câmara** atende perguntas gerais sobre deputados. **Confere esse voto?** localiza um registro nominal na Câmara ou no Senado e gera uma ficha pública com links oficiais.
+
+Quem recebe uma frase pode usar a IA para extrair o nome, a Casa, a proposta e o voto mencionado. A pessoa revisa esses campos e escolhe a decisão quando há mais de uma. Duas deliberações ligadas ao mesmo projeto podem tratar de objetos distintos, como o requerimento de urgência e o texto do projeto. Por isso, a descrição oficial aparece junto ao voto. Em votação secreta, a ficha informa o sigilo. Um registro individual ausente também tem indicação própria.
+
+**Como funciona por dentro.** O navegador envia a frase ao FastAPI em `POST /api/confere/interpretar`. O modelo interpreta a entrada. O módulo `confere-records.js` busca o nome e a votação no acervo oficial da Casa e lê a posição registrada. O link da ficha leva os identificadores da Casa, da decisão e do parlamentar. Quem abre o link pode conferir as evidências sem repetir a interpretação por IA. O resultado reflete a edição disponível ao abrir a página.
+
+**Fontes e cobertura.** A busca cobre as decisões presentes no acervo da edição. Consulte o [guia dos registros de votação da Câmara](https://dadosabertos.camara.leg.br/howtouse/2020-02-07-dados-votacoes.html) e a [documentação da API legislativa do Senado](https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html).
+
 ## Afinidade de voto
 
 Em **Raio-X dos deputados → Comparar**, selecione uma dupla e veja quantas vezes os dois registraram a mesma posição. A lista de outros deputados permite ordenar por maior ou menor concordância e definir uma amostra mínima. Filtros por data e por termo no código ou na descrição valem para a afinidade. Os indicadores anuais do comparador mantêm o próprio período. Para começar por um caso real, entre em **Mapa → Minha bancada → uma votação dividida → Comparar um Sim e um Não**.
