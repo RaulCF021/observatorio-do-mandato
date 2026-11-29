@@ -2,13 +2,13 @@
 
 Plataforma de análise legislativa que reúne dados oficiais da Câmara dos Deputados e do Senado Federal. Explore bancadas por estado, consulte votações nominais, compare mandatos e confira as fontes de cada resultado.
 
-[Abrir a aplicação](https://observatorio-do-mandato.stripypansy2.chatgpt.site/?v=afinidade-20261127#pesquisa) · [Experimentar a afinidade de voto](https://observatorio-do-mandato.stripypansy2.chatgpt.site/?v=afinidade-20261127#comparar?a=204549&b=220657&painel=afinidade) · [Estudo de caso](docs/portfolio-observatorio.md)
+[Abrir a aplicação](https://observatorio.almalab.dev/?v=afinidade-20261127#pesquisa) · [Experimentar a afinidade de voto](https://observatorio.almalab.dev/?v=afinidade-20261127#comparar?a=204549&b=220657&painel=afinidade) · [Estudo de caso](docs/portfolio-observatorio.md)
 
 A coleta em Python roda quatro vezes ao dia na VPS. O FastAPI serve as edições validadas e o assistente de pesquisa. O frontend em JavaScript cruza votos do mesmo lote e mostra os registros que sustentam os gráficos. A análise de afinidade cobre a Câmara e usa um cálculo determinístico. O chat usa IA para interpretar perguntas e consultar dados oficiais da Câmara.
 
 ## Confere esse voto?
 
-[Abrir o verificador de votos](https://observatorio-do-mandato.stripypansy2.chatgpt.site/?v=confere-20261128#confere). Na página inicial, a conversa **Pergunte à Câmara** atende perguntas gerais sobre deputados. **Confere esse voto?** localiza um registro nominal na Câmara ou no Senado e gera uma ficha pública com links oficiais.
+[Abrir o verificador de votos](https://observatorio.almalab.dev/?v=confere-20261128#confere). Na página inicial, a conversa **Pergunte à Câmara** atende perguntas gerais sobre deputados. **Confere esse voto?** localiza um registro nominal na Câmara ou no Senado e gera uma ficha pública com links oficiais.
 
 Quem recebe uma frase pode usar a IA para extrair o nome, a Casa, a proposta e o voto mencionado. A pessoa revisa esses campos e escolhe a decisão quando há mais de uma. Duas deliberações ligadas ao mesmo projeto podem tratar de objetos distintos, como o requerimento de urgência e o texto do projeto. Por isso, a descrição oficial aparece junto ao voto. Em votação secreta, a ficha informa o sigilo. Um registro individual ausente também tem indicação própria.
 
@@ -34,7 +34,7 @@ Esta primeira entrega cobre a Câmara e o filtro por período. A ficha reutiliza
 
 ## Conversa integrada — trabalho de 19/11/2026
 
-A pesquisa da página inicial foi substituída por uma conversa com o motor do Consulta Câmara e publicada em 19/11/2026. Hoje no Congresso permanece acima. O chat cobre a Câmara; os painéis e o mapa mantêm Câmara e Senado. [Abrir a edição com conversa](https://observatorio-do-mandato.stripypansy2.chatgpt.site/?v=20261119b#pesquisa). O parâmetro de versão evita reaproveitar o HTML anterior no cache do navegador.
+A pesquisa da página inicial foi substituída por uma conversa com o motor do Consulta Câmara e publicada em 19/11/2026. Hoje no Congresso permanece acima. O chat cobre a Câmara; os painéis e o mapa mantêm Câmara e Senado. [Abrir a edição com conversa](https://observatorio.almalab.dev/?v=20261119b#pesquisa). O parâmetro de versão evita reaproveitar o HTML anterior no cache do navegador.
 
 **Caminho de uma pergunta:** `consulta.js` envia a pergunta e identificadores aleatórios de sessão/pedido para `POST /api/consulta/chat`. `consulta_api.py` valida o tamanho, verifica configuração e limites, e chama o motor incorporado em `consulta_camara/`. LangGraph organiza planejamento, validação, consulta e resposta. O modelo interpreta linguagem; funções Python fazem filtros e cálculos sobre fontes oficiais. As evidências retornam junto com a resposta. A segunda pergunta usa o contexto guardado no SQLite da mesma sessão. Nova conversa cria outra sessão.
 
@@ -92,7 +92,7 @@ A edição pública serve HTML, CSS próprio, JavaScript e dados estáticos. A o
 ### Aula prática: siga o voto da fonte até a tela
 
 1. **Comece pelos identificadores.** A PEC 32/2015 tem ID de proposição `1228863`. A votação do parecer tem outro ID, `1228863-102`. Uma proposta pode ter várias votações. Se você agrupar os votos apenas pelo número da PEC, misturará decisões diferentes.
-2. **Veja o caminho público.** Abra a [votação publicada](https://observatorio-do-mandato.stripypansy2.chatgpt.site/#votacao/1228863-102) e procure `votos-63.json` em Ferramentas do desenvolvedor → Rede, recarregando a página com o painel aberto. Em [collect_legislative.py](collect_legislative.py), o coletor distribui as votações entre 64 arquivos. Para essa proposta, o resto de `1228863 / 64` é 63. Em [archive.js](archive.js), a função `archived` abre esse arquivo e escolhe a votação pelo ID completo. Em [live.js](live.js), a tela agrupa os registros por tipo de voto.
+2. **Veja o caminho público.** Abra a [votação publicada](https://observatorio.almalab.dev/#votacao/1228863-102) e procure `votos-63.json` em Ferramentas do desenvolvedor → Rede, recarregando a página com o painel aberto. Em [collect_legislative.py](collect_legislative.py), o coletor distribui as votações entre 64 arquivos. Para essa proposta, o resto de `1228863 / 64` é 63. Em [archive.js](archive.js), a função `archived` abre esse arquivo e escolhe a votação pelo ID completo. Em [live.js](live.js), a tela agrupa os registros por tipo de voto.
 3. **Reproduza pela API local.** Com o servidor da seção “Como ligar no Windows” em execução, rode estes comandos de leitura no PowerShell:
 
 ```powershell
@@ -123,7 +123,7 @@ A primeira meta de estudo é conseguir trocar a UF, prever o efeito, executar o 
 
 ## Senado Federal
 
-A [área de senadores](https://observatorio-do-mandato.stripypansy2.chatgpt.site/#senado) reúne 81 parlamentares em exercício na coleta de 05/11/2026. Filtre nome, partido e UF, abra o perfil ou compare os registros de dois senadores nas mesmas votações. O período legislativo consultado começa em 01/01/2026. Para atualizar esse lote, execute `python collect_senate.py` antes do empacotamento.
+A [área de senadores](https://observatorio.almalab.dev/#senado) reúne 81 parlamentares em exercício na coleta de 05/11/2026. Filtre nome, partido e UF, abra o perfil ou compare os registros de dois senadores nas mesmas votações. O período legislativo consultado começa em 01/01/2026. Para atualizar esse lote, execute `python collect_senate.py` antes do empacotamento.
 
 O cadastro vem de `senador/lista/atual.json`. Para cada parlamentar, consultamos `processo` por código do autor, tipo PL e datas de apresentação. Obtivemos 449 vínculos entre senador e PL; coautorias podem vincular o mesmo projeto a várias pessoas. A consulta de `votacao` usa as datas da sessão, preserva apenas sessões da Casa SF e retornou 66 decisões nesta edição. Nas 40 secretas, o painel apresenta somente a decisão. Nas demais, preserva as classificações oficiais, inclusive registros diferentes de Sim, Não e Abstenção. O cadastro atual e os registros históricos de votação podem conter pessoas diferentes.
 

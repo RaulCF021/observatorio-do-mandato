@@ -13,11 +13,11 @@ Quero saber quando os representantes do meu estado votaram de formas diferentes 
 3. Clique em **Comparar um Sim e um Não de CE**. O painel **Afinidade de voto** mostra a concordância do par, quantas votações sustentam o percentual e os registros de cada lado.
 4. Aplique **PL 4887/2023** no campo de termo. Abra a votação na lista de divergências e confira a fonte oficial. Copie o link da comparação para compartilhar o par e os filtros.
 
-Se o acervo já estiver em outro ano, use uma decisão dividida da edição disponível. A demonstração compartilha o recorte, que é recalculado sobre a edição vigente ao abrir o link. [Abrir o Ceará](https://observatorio-do-mandato.stripypansy2.chatgpt.site/?v=afinidade-20261127#mapa?uf=CE&inicio=2026-11-25&fim=2026-11-25)
+Se o acervo já estiver em outro ano, use uma decisão dividida da edição disponível. A demonstração compartilha o recorte, que é recalculado sobre a edição vigente ao abrir o link. [Abrir o Ceará](https://observatorio.almalab.dev/?v=afinidade-20261127#mapa?uf=CE&inicio=2026-11-25&fim=2026-11-25)
 
 ## Resultado medido na demonstração
 
-Na edição consultada em 27/11/2026, a bancada do Ceará registrou 13 Sim e 4 Não na votação do substitutivo. O atalho abriu AJ Albuquerque e André Fernandes. Dos 173 registros de votações nominais disponíveis no recorte completo da Câmara, 101 tinham posição binária comparável para ambos. Em 46, os dois votaram igual, o que dá 45,5% de concordância. Ao filtrar pelo PL 4887/2023, a amostra caiu para uma decisão comparável e os dois divergiram. Essa diferença mostra por que o painel apresenta percentual e denominador juntos. [Abrir a comparação](https://observatorio-do-mandato.stripypansy2.chatgpt.site/?v=afinidade-20261127#comparar?a=204549&b=220657&painel=afinidade)
+Na edição consultada em 27/11/2026, a bancada do Ceará registrou 13 Sim e 4 Não na votação do substitutivo. O atalho abriu AJ Albuquerque e André Fernandes. Dos 173 registros de votações nominais disponíveis no recorte completo da Câmara, 101 tinham posição binária comparável para ambos. Em 46, os dois votaram igual, o que dá 45,5% de concordância. Ao filtrar pelo PL 4887/2023, a amostra caiu para uma decisão comparável e os dois divergiram. Essa diferença mostra por que o painel apresenta percentual e denominador juntos. [Abrir a comparação](https://observatorio.almalab.dev/?v=afinidade-20261127#comparar?a=204549&b=220657&painel=afinidade)
 
 Validação da entrega: quatro testes JavaScript, onze testes Python, fluxo publicado do mapa até a cópia do link e conferência de layout a 360 px. Os números descrevem a edição usada na demonstração.
 
