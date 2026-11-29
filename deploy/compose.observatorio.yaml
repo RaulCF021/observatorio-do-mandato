@@ -15,7 +15,7 @@ services:
       OBS_CONSULTA_DATA_DIR: /data/consulta
       OBS_OPENAI_KEY_FILE: /run/secrets/openai-key
       OBS_CONSULTA_REQUIRE_AI: '1'
-      OBS_ALLOWED_ORIGINS: https://observatorio-do-mandato.stripypansy2.chatgpt.site
+      OBS_ALLOWED_ORIGINS: https://observatorio-do-mandato.stripypansy2.chatgpt.site,https://observatorio.almalab.dev
       OBS_DATASETS_DIR: /data/datasets
     volumes:
       - ${OBS_DATA_PATH:?Defina o diretório próprio do Observatório}:/data
