@@ -113,15 +113,17 @@ function paintConsulta() {
       button.onclick = () => { input.value = question; input.dispatchEvent(new Event('input')); input.focus(); };
     }
   }
-  const checar = consultaElement(host, 'a', 'Conferir um voto da Câmara ou do Senado →', 'back');
-  checar.href = '#confere';
+  if (consultaState.turns.length) {
+    const checar = consultaElement(host, 'a', 'Conferir um voto da Câmara ou do Senado →', 'back');
+    checar.href = '#confere';
+  }
   consultaElement(host, 'small', 'Conversa com IA limitada às fontes da Câmara. Confira as evidências. O histórico fica nesta aba enquanto a página estiver aberta.', 'consultaScope');
 }
 
 async function renderPesquisa(params, signal) {
-  screen.innerHTML = '<h1>Pesquisa</h1><section id="consultaChat" class="panel searchDesk"></section>';
+  screen.innerHTML = '<div class="researchGrid"><section id="consultaChat" class="panel searchDesk"></section></div>';
   if (params.get('q') && !consultaState.turns.length && !consultaState.draft) consultaState.draft = params.get('q');
-  document.querySelector('#consultaChat').insertAdjacentHTML('beforebegin', '<section class="panel confereEntry"><div><h2>Confere esse voto?</h2><p>Recebeu uma afirmação sobre um deputado ou senador? Confira o voto registrado e o que estava em votação.</p></div><a class="confereAction" href="#confere">Conferir um voto →</a></section>');
+  document.querySelector('#consultaChat').insertAdjacentHTML('afterend', '<section class="panel confereEntry"><div><h2>Confere esse voto?</h2><p>Recebeu uma afirmação sobre um deputado ou senador? Confira o voto registrado e o que estava em votação.</p></div><a class="confereAction" href="#confere">Conferir um voto →</a></section>');
   paintConsulta();
   const today = await archiveFile('hoje').catch(() => null);
   if (!signal.aborted) screen.insertAdjacentHTML('afterbegin', todayInCongress(today));

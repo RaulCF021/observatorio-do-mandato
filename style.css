@@ -234,3 +234,55 @@ nav[hidden] { display:none; }
 .confereSheet .consultaActions {padding-top:1rem;border-top:1px solid var(--line)}
 #confereShareStatus {margin-top:.5rem;overflow-wrap:anywhere}
 @media(max-width:650px){.confereEntry{display:block}.confereAction{margin-top:1rem}.confereFields{grid-template-columns:minmax(0,1fr)}}
+
+/* Edição cartográfica. O boletim e a pesquisa têm prioridades visuais distintas. */
+:root {
+  --bg:#0c191c; --panel:#15272a; --inset:#0e1f22; --line:#395154;
+  --dim:#b0c4bf; --text:#f2f0e4; --lime:#ffcb85; --blue:#91d8cd;
+}
+body {background:radial-gradient(ellipse at 79% 0,#183536,transparent 58rem),var(--bg)}
+body::before {display:none}
+header {background:#0c191c;border-bottom-color:#30484a}
+.brand {font-family:Georgia,serif;font-weight:500;letter-spacing:-.045em}
+aside {background:#0f2023;border-color:#34494b}
+.primaryNav a {background:transparent;border-color:transparent;border-radius:3px;padding:11px 10px}
+.primaryNav a:hover {background:#213538;border-color:#496265}
+.primaryNav a[aria-current] {background:#263b3a;border-color:#4a605b}
+.panel,.metric,.factstrip,.masthead {
+  background:linear-gradient(122deg,#1c3234,#142629);
+  border:1px solid #3c5555;border-top-color:#516a68;border-radius:9px;
+  box-shadow:0 2px 0 #091416,0 12px 24px -18px #000;
+}
+h1,.dailyTitle h1 {font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.045em}
+.houseTabs a,.examples a {background:#192f32;border-color:#46615e}
+.houseTabs a[aria-current] {background:#2b403b}
+.masthead {background:linear-gradient(110deg,#152d32,#275050)}
+.daily.panel {padding:0;overflow:hidden}
+.dailyCover {position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(155px,16vw,225px);padding:24px clamp(20px,3vw,46px);border-bottom:1px solid #496765;background:linear-gradient(105deg,#173638,#234849 63%,#35605c)}
+.dailyCover::before {content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#c7dfc917 1px,transparent 1px),linear-gradient(90deg,#c7dfc917 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(100deg,transparent,#000)}
+.dailyTitle {z-index:1;max-width:63%}
+.dailyTitle time {font:600 12px/1.4 Consolas,monospace;letter-spacing:.12em;color:#f8ce8b}
+.dailyTitle h1 {font-size:clamp(36px,4.7vw,74px);line-height:1.02;margin:12px 0 0;text-wrap:balance}
+.dailyCover img {position:absolute;right:2%;top:2%;height:96%;width:38%;object-fit:contain;filter:drop-shadow(0 10px 7px #0a20237a)}
+.dailyHouses {margin:0;gap:0}
+.dailyHouses article {padding:17px clamp(16px,2.2vw,32px);border:0}
+.dailyHouses article+article {border-left:1px solid var(--line)}
+.dailyHouses h3 {font-size:17px;margin:0 0 6px}
+.daily>small {display:block;padding:10px clamp(16px,2.2vw,32px);border-top:1px solid var(--line);font-size:12px}
+.daily>p,.daily>details {margin:12px clamp(16px,2.2vw,32px)}
+.researchGrid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,.8fr);gap:18px;align-items:start}
+.researchGrid .panel {margin:0;min-width:0}
+.confereEntry {display:block;background:#253733;border-top:3px solid var(--lime)}
+.confereEntry h2,.consultaHeading h2 {font:400 clamp(25px,2.6vw,38px)/1.12 Georgia,serif;letter-spacing:-.045em}
+.confereEntry p,.consultaIntro {color:var(--dim);line-height:1.55}
+.confereAction {margin-top:20px;background:var(--lime);border-color:transparent;color:#202b25}
+.confereAction:hover {background:#ffdbab}
+.consultaForm textarea {background:var(--inset);border-color:#5c7674}
+.consultaStatus:empty {display:none}
+@media(max-width:900px){.researchGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){
+  .dailyCover{min-height:135px;padding:18px}.dailyTitle h1{font-size:36px}
+  .dailyHouses article+article{border-left:0;border-top:1px solid var(--line)}
+  .dailyHouses article{padding:12px 18px}.researchGrid{gap:14px}
+  .primaryNav{gap:2px}.primaryNav a{padding:6px 9px}
+}

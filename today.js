@@ -1,7 +1,7 @@
 function todayInCongress(data, now=new Date()){
   const date=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo"}).format(now);
   const dated=s=>s.split("-").reverse().join("/");
-  const heading='<div class="sectionhead"><h2>Hoje no Congresso</h2><time datetime="'+date+'">'+dated(date)+'</time></div>';
+  const heading='<div class="dailyCover"><div class="dailyTitle"><time datetime="'+date+'">'+dated(date)+'</time><h1>Hoje no Congresso</h1></div><img src="congresso.svg" alt="" width="530" height="330"></div>';
   if(!data)return '<section class="panel daily">'+heading+'<p>Não foi possível carregar o boletim.</p></section>';
   function eventRow(r,isMotion){
     const [when,title,org,stage,note,url]=r;
