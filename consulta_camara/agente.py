@@ -10,6 +10,7 @@ from .prompts import PLANEJAR, EXPLICAR
 from .retencao import touch_session
 from . import nucleo
 class State(TypedDict, total=False):
+    historico:list[dict]
     pergunta:str
     contexto:dict
     plano:dict
@@ -25,7 +26,9 @@ class State(TypedDict, total=False):
 
 def build_graph(tools,checkpointer=None):
     async def planning(s):
-        result=await asyncio.to_thread(nucleo.plan,{'pergunta':s['pergunta'],'contexto':s.get('contexto',{}),'prompt':PLANEJAR})
+        result=await asyncio.to_thread(nucleo.plan,{'pergunta':s['pergunta'],'contexto':s.get('contexto',{}),'historico':s.get('historico',[]),'prompt':PLANEJAR})
+        if result['plano'].get('explicar_resposta') and s.get('evidencias'):
+            return {**result,'evidencias':s['evidencias'],'esclarecimento':'','pendentes':[]}
         event('plan',provider=result.get('interpretacao',{}).get('usado'))
         return {**result,'evidencias':{},'esclarecimento':'','pendentes':list(dict.fromkeys(result['plano']['temas']))}
     def validation(s):
@@ -50,18 +53,21 @@ def build_graph(tools,checkpointer=None):
             evidence={'indisponivel':'A fonte oficial não respondeu à consulta. Tente novamente em instantes.'}
             event('tool',tool=topic,status='error',failure_kind='execution',duration_ms=round((time.perf_counter()-started)*1000,2))
         if 'dados' in evidence:
-            evidence['filtros_aplicados']={k:s['plano'][k] for k in ('deputado','ano','mes','uf','sexo','partido') if s['plano'].get(k)}
+            evidence['filtros_aplicados']={k:s['plano'][k] for k in ('deputado','ano','mes','data_inicio','data_fim','uf','sexo','partido') if s['plano'].get(k)}
         return {'evidencias':{**s['evidencias'],topic:evidence},'pendentes':s['pendentes'][1:]}
     async def answer(s):
         ev=s['evidencias']
-        direct=(s['plano']['operacao'] in ('maiores','menores','sem_faltas','recentes') or all(
+        direct=(s['plano'].get('panorama') or s['plano']['operacao'] in ('maiores','menores','sem_faltas','recentes') or all(
             (isinstance(v.get('dados'),dict) and v['dados'].get('tipo_resultado')=='catalogo') or any(k in v.get('dados',{}) for k in ('posicoes','lideres','registros_no_recorte','decisoes')) or isinstance(v.get('dados'),str) or 'indisponivel' in v for v in ev.values()))
+        if s['plano'].get('panorama') or s['plano'].get('explicar_resposta') or s['plano'].get('deputado'):
+            direct=False
         result=nucleo.format_result(s) if direct else await asyncio.to_thread(nucleo.explain,{**s,'prompt':EXPLICAR})
         event('answer',mode='calculation' if direct else 'explanation',stale_cache=any(v.get('cache_anterior_a_15_minutos') for v in ev.values()))
-        return {'resposta':result,'contexto':result['contexto']}
+        return {'resposta':result,'contexto':result['contexto'],'historico':(s.get('historico',[])+[{'pergunta':s['pergunta'],'resposta':result['resposta'][:900]}])[-3:]}
     graph=StateGraph(State)
     for name,fn in [('planejar',planning),('validar',validation),('esclarecer',clarify),('consultar_fontes',tool),('responder',answer)]:graph.add_node(name,fn)
-    graph.add_edge(START,'planejar');graph.add_edge('planejar','validar')
+    graph.add_edge(START,'planejar')
+    graph.add_conditional_edges('planejar',lambda s:'responder' if s['plano'].get('explicar_resposta') and s.get('evidencias') else 'validar',['responder','validar'])
     graph.add_conditional_edges('validar',lambda s:'esclarecer' if s['esclarecimento'] else 'consultar_fontes',['esclarecer','consultar_fontes'])
     graph.add_edge('esclarecer',END)
     graph.add_conditional_edges('consultar_fontes',lambda s:'esclarecer' if s.get('esclarecimento') else ('consultar_fontes' if s['pendentes'] else 'responder'),['esclarecer','consultar_fontes','responder'])

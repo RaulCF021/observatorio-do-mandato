@@ -94,9 +94,11 @@ def expenses(member, year, month):
     return record(dict(total_reais=str(sum(categories.values())), lancamentos=count,
                        por_categoria={key:str(value) for key,value in categories.items()}), url)
 
-def projects(member, year, month):
+def projects(member, year, month, day=''):
     url = url_for("/proposicoes", idDeputadoAutor=member, ano=year, siglaTipo="PL", itens=100)
     items = rows(url)
+    if day:
+        items = [p for p in items if p["dataApresentacao"][:10] == day]
     if month:
         items = [p for p in items if p["dataApresentacao"][5:7] == f"{month:02}"]
     return record(dict(total_PLs_com_autoria_ou_coautoria=len(items), exemplos=[
@@ -266,7 +268,17 @@ def consult(plan):
             raise ClarificationRequired("O deputado encontrado não corresponde ao filtro de sexo solicitado. Revise o nome ou o filtro.")
     for topic in topics:
         try:
-            if topic == "votacoes":
+            if plan.get('panorama') and topic == 'votacoes':
+                from .votos_individuais import member_votes
+                results[topic] = member_votes(plan,member)
+            elif plan.get('panorama') and plan['data_inicio'] and topic=='frequencia':
+                from .frequencia import daily
+                day = date.fromisoformat(plan['data_inicio'])
+                entry = daily(member,day.year).get(day.strftime('%d/%m/%Y'))
+                results[topic] = record({'registro':entry or 'sem registro publicado para esse dia'},report_url(member,day.year))
+            elif plan.get('panorama') and topic=='projetos':
+                results[topic] = projects(member,plan['ano'],plan['mes'],plan['data_inicio'])
+            elif topic == "votacoes":
                 results[topic] = vote(plan, member)
             elif topic == "proposta":
                 if plan.get('operacao')=='explicar_recente':

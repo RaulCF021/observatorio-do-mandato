@@ -9,6 +9,11 @@ Operation = Literal["consulta","maiores","menores","sem_faltas","recentes","expl
 
 class QueryPlan(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+    panorama: bool = False
+    explicar_resposta: bool = False
+    periodo_relativo: Literal['','hoje','ontem','mes_atual','ano_atual'] = ''
+    somente_projetos: bool = False
+    relator_dia: str = Field(default='',max_length=120)
     recurso: Literal[tuple(['']+list(CAPABILITIES))] = ''
     entidade: str = Field(default='',max_length=200)
     id_entidade: int = Field(default=0,ge=0,le=9999999999)
@@ -32,8 +37,6 @@ class QueryPlan(BaseModel):
 
 class ExecutionContext(QueryPlan):
     somente_comissoes: bool = False
-    somente_projetos: bool = False
-    relator_dia: str = Field(default='',max_length=120)
     recurso_pendente: str = Field(default='',max_length=40)
     aguardando_selecao: bool = False
     referencias: list[dict[str,Any]] = Field(default_factory=list,max_length=20)

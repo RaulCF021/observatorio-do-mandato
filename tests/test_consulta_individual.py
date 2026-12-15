@@ -12,9 +12,55 @@ from consulta_camara.votacoes_recentes import recent_votes
 @patch('consulta_camara.filtros.parties',return_value={'pode','novo','pl','pt'})
 @patch('consulta_camara.nucleo.brasilia_today',return_value=date(2026,12,14))
 class IndividualTests(unittest.TestCase):
+    def test_activity_day_month(self,*_):
+        p=self.ask('erika hilton fez algo hoje?')
+        self.assertEqual(p['deputado'],'Erika Hilton')
+        self.assertEqual(p['data_inicio'],'2026-12-14')
+        self.assertFalse(nucleo.validate({'plano':p})['esclarecimento'])
+        with patch('consulta_camara.camara.bulk_directory',return_value=[dict(nome='Erika Hilton',uri='a/42')]), \
+             patch('consulta_camara.frequencia.daily',return_value={'13/12/2026':'Presença'}), \
+             patch('consulta_camara.camara.rows',return_value=[dict(dataApresentacao='2026-12-13',numero=1,ano=2026,ementa='Teste')]), \
+             patch('consulta_camara.votos_individuais.member_votes',side_effect=OSError()):
+            ev=consult(p)
+            response=nucleo.format_result(dict(plano=p,evidencias=ev))['resposta']
+            self.assertIn('sem registro',response)
+            self.assertIn('fonte indisponível',response)
+            self.assertNotIn('PL 1/2026',response)
+        for reply in ('mes','mês','e no mês?'):
+            month=self.ask(reply,p)
+            self.assertEqual((month['ano'],month['mes'],month['data_inicio']),(2026,12,''))
+            self.assertEqual(month['deputado'],p['deputado'])
+            self.assertIn('despesas',month['temas'])
+            self.assertFalse(nucleo.validate({'plano':month})['esclarecimento'])
+
+    def test_old_session(self,*_):
+        previous=ExecutionContext(deputado='Ana Silva',temas=['despesas'],data_inicio='2026-12-14',
+            nao_suportado=['Para esses indicadores individuais tenho totais por mês ou ano. Qual período deseja consultar?']).model_dump()
+        p=self.ask('mes',previous)
+        self.assertEqual(p['temas'],['despesas'])
+        self.assertFalse(nucleo.validate({'plano':p})['esclarecimento'])
+
     def ask(self, question, previous=None, *answers):
-        with patch.object(nucleo,'model',side_effect=[(json.dumps(a),{}) for a in answers]):
+        with patch.object(nucleo,'model',side_effect=[(json.dumps(a),{}) for a in answers] or [(None,{})]):
             return nucleo.plan(dict(pergunta=question,contexto=previous,prompt=''))['plano']
+
+    def test_semantic_activity(self,*_):
+        p=self.ask('a ana deu as caras por lá hj?',{},dict(deputado='Ana Silva',panorama=True,periodo_relativo='hoje'))
+        self.assertEqual(p['data_inicio'],'2026-12-14')
+        month=self.ask('e se olhar o mês todinho?',p,dict(continua_contexto=True,panorama=True,periodo_relativo='mes_atual'))
+        self.assertEqual(month['deputado'],'Ana Silva')
+        self.assertEqual(month['mes'],12)
+        self.assertFalse(month['data_inicio'])
+
+    def test_writer_receives_filtered_period(self,*_):
+        p=self.ask('Erika Hilton fez algo hoje?')
+        ev={'projetos':dict(dados={'total_PLs_com_autoria_ou_coautoria':0},fonte='https://dadosabertos.camara.leg.br/api/v2/proposicoes?ano=2026')}
+        with patch.object(nucleo,'model',return_value=('Sem PLs no dia.',{})) as writer:
+            result=nucleo.explain(dict(plano=p,evidencias=ev,pergunta='Fez algo?',prompt=''))
+        facts=writer.call_args.args[1]['evidencias']['projetos']
+        self.assertEqual(facts['periodo_exato'],'2026-12-14')
+        self.assertNotIn('fonte',facts)
+        self.assertEqual(result['evidencias'],ev)
 
     def test_daily(self,*_):
         p=self.ask('os deputados votaram em algum projeto hoje?')
