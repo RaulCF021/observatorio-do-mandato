@@ -125,7 +125,8 @@ def consult(plan):
             official_name=(records.get('ultimoStatus') or {}).get('nome') if target=='deputado' else records.get('nome') or records.get('descricao')
             if official_name:alvo['rotulo']=str(official_name)[:180]
         records=[records]
-    if plan['recurso']=='comissoes':records=[r for r in records if 'comissao' in norm(str(r.get('tipoOrgao',''))) or 'comissao' in norm(str(r.get('nome','')))]
+    if plan['recurso']=='comissoes' or (plan['recurso']=='deputado_orgaos' and plan.get('somente_comissoes')):
+        records=[r for r in records if any('comissao' in norm(str(r.get(key,''))) for key in ('tipoOrgao','nome','nomeOrgao','nomePublicacao'))]
     if plan.get('entidade') and not target and plan['recurso'] in ('orgaos','comissoes','partidos','frentes'):
         records=[r for r in records if norm(plan['entidade']) in norm(label(r,spec['refs'])) or norm(plan['entidade']) in norm(str(r.get('sigla','')))]
     if plan['recurso']=='votacao_orientacoes' and plan.get('partido'):
@@ -143,6 +144,8 @@ def consult(plan):
     evidence={'dados':{'tipo_resultado':'catalogo','recurso':plan['recurso'],'titulo':spec['label'],'alvo':alvo,'itens':public(visible),
                        'total_encontrado':total,'exibidos':len(visible),'cobertura_completa':complete,'observacao':reason,
                        'filtros_executados':params,'referencias':refs},'fonte':url}
+    if plan['recurso']=='deputado_orgaos' and plan.get('somente_comissoes'):
+        evidence['dados']['titulo']='Comissões com participação registrada'
     if plan.get('recurso_pendente'):evidence['dados']['recurso_pendente']=plan['recurso_pendente']
     if sources and sources[0]!=url:evidence['fonte_resolucao']=sources[0]
     meta=[provenance(u) for u in sources];dates=[m['dados_obtidos_em'] for m in meta if m.get('dados_obtidos_em')]

@@ -19,12 +19,17 @@ def explicit_filters(text, previous):
     occupied=set()
     for uf,name in sorted(STATES.items(),key=lambda kv:len(kv[1]),reverse=True):
         for m in re.finditer(r"\b"+re.escape(name)+r"\b",text):
+            if name=='para' and not re.search(r'\b(?:do|no|pelo|estado de)\s+$',text[:m.start()]) and text!='para':
+                continue
             positions=set(range(m.start(),m.end()))
             if positions&occupied:continue
             values["uf"]=uf;spans.append((m.start(),m.end()));occupied|=positions
     for m in re.finditer(r"\b[a-z][a-z0-9-]{1,12}\b",text):
         token=m[0]
         if token in parties():
+            if token in ('pode','novo','avante','rede','cidadania','solidariedade','arena') and text!=token:
+                if not re.search(r'\b(?:partido|do|no|pelo|da|na|pela)\s+$',text[:m.start()]):
+                    continue
             if token=='pl':
                 if re.match(r'\s*\d',text[m.end():]):continue
                 explicit_party=bool(re.search(r'\b(?:partido|bancada)\s+(?:do\s+)?pl\b|\b(?:orientou|orientacao)\b',text))

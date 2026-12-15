@@ -134,6 +134,9 @@ def _archived_votes(year,window):
 
 def vote(plan, member=None):
     if plan.get("operacao")=="recentes":
+        if member:
+            from .votos_individuais import member_votes
+            return member_votes(plan,member)
         from .votacoes_recentes import recent_votes
         return recent_votes(plan)
     decision = plan["decisao"]
@@ -252,6 +255,9 @@ def consult(plan):
             return normalize("NFKD",text.casefold()).encode("ascii","ignore").decode().strip()
         candidates = [{"id":int(p["uri"].rsplit("/",1)[1]),"nome":p["nome"]}
                       for p in bulk_directory("deputados",date.today()) if key(plan["deputado"]) in key(p["nome"])]
+        exact = [p for p in candidates if key(p['nome']) == key(plan['deputado'])]
+        if exact:
+            candidates = exact
         if len(candidates) != 1:
             names = ", ".join(p["nome"] for p in candidates[:8])
             raise ClarificationRequired("Informe o nome parlamentar completo." + (" Encontrei: "+names if names else " Nenhum cadastro localizado."))

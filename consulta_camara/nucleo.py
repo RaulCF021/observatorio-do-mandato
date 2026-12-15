@@ -7,6 +7,7 @@ from unicodedata import normalize
 from urllib.request import Request, urlopen
 
 from .camara import consult
+from .votacoes_dia import daily_plan, brasilia_today, format_daily
 from .catalogo import CATALOG, REGISTRY, problems, UNAVAILABLE
 from .filtros import explicit_filters
 from .modelos import generate
@@ -41,6 +42,10 @@ def model(system, data, schema=None):
     if schema:
         args["messages"][0]["content"] += "\n" + INTENT + "\nCATALOGO EXECUTAVEL:\n" + json.dumps({"temas":{k:{f:v[f] for f in ("operacoes","filtros","regra","recursos") if f in v} for k,v in CATALOG.items()},"cadastro":REGISTRY},ensure_ascii=False)
         examples = [
+            ("Quanto Ana Exemplo gastou?", {"temas":["despesas"],"deputado":"Ana Exemplo"}),
+            ("Como Ana Exemplo vem votando?", {"temas":["votacoes"],"operacao":"recentes","deputado":"Ana Exemplo","limite":5}),
+            ("O que Ana Exemplo fez este ano?", {"temas":["frequencia","despesas","projetos"],"deputado":"Ana Exemplo"}),
+            ("Em quais comissões Ana Exemplo atua?", {"temas":["dados_legislativos"],"recurso":"deputado_orgaos","deputado":"Ana Exemplo","limite":10}),
             ("Qual mulher usou mais a cota em maio de 2024 no Acre?", {"temas":["despesas"],"operacao":"maiores","sexo":"F","ano":2024,"mes":5,"uf":"AC"}),
             ("Quais parlamentares tiveram presença em todos os dias de maio de 2024?", {"temas":["frequencia"],"operacao":"sem_faltas","ano":2024,"mes":5}),
             ("Como o PL orientou na votação 12345-6?", {"temas":["dados_legislativos"],"recurso":"votacao_orientacoes","decisao":"12345-6","partido":"PL","limite":5}),
@@ -106,16 +111,47 @@ def plan(data):
     if not question:
         raise ValueError("Escreva uma pergunta.")
     previous = data.get("contexto") or {}
+    today = brasilia_today()
+    daily = daily_plan(question, previous, today)
+    if daily:
+        return {"pergunta":question,"plano":daily,"interpretacao":{"usado":"Filtros do dia · Brasília"}}
     model_context={k:previous[k] for k in QueryPlan.model_fields if k in previous}
     for field in ('decisoes','exemplos','referencias'):
         if previous.get(field):
             model_context[field]=[{k:str(v)[:160] for k,v in item.items() if k in ('id','tipo','rotulo','posicao','proposta','projeto','data','descricao')} for item in previous[field][:20]]
-    payload = {"pergunta":question, "consulta_anterior":model_context,"ano_atual":date.today().year,"hoje":date.today().isoformat()}
-    raw,interpretation=model(data["prompt"],payload,SCHEMA)
+    payload = {"pergunta":question, "consulta_anterior":model_context,"ano_atual":today.year,"hoje":today.isoformat()}
+    instructions = data["prompt"] + (
+        "\nPara uma pessoa, registre em deputado o nome como escrito, mesmo incompleto. "
+        "A pesquisa resolverá o cadastro. Nome ambíguo, período ausente e pergunta curta não são limitações. "
+        "Em continuações como 'e ela?', 'e as despesas?', mantenha o deputado. "
+        "Não herde filtros sem relação com o pedido. Não deduza UF, sexo ou partido pelo nome. "
+        "Votos nominais de uma pessoa sem proposta ou decisão usam votacoes, recentes, deputado. "
+        "Se há proposta e deputado, use votacoes, consulta, deputado e proposta. "
+        "Para panorama de atuação use frequencia, projetos e despesas. "
+        "Para funções fora do escopo, mantenha o motivo preciso em nao_suportado, sem inventar dados.")
+    raw,interpretation=model(instructions,payload,SCHEMA)
     result=QueryPlan.model_validate(json.loads(raw) if raw else simple_plan(question,previous)).model_dump()
     if not set(result["temas"]).issubset(TOPICS):
         raise ValueError("Consulta fora da cobertura.")
     short=normalize('NFKD',question.casefold()).encode('ascii','ignore').decode()
+    individual = result['deputado'] or previous.get('deputado') or re.search(r'\b(deputad[ao]|el[ae]|del[ae])\b',short)
+    if raw and (result['nao_suportado'] or (individual and not result['temas'])) and not any(
+            re.search(pattern,short) for pattern in UNAVAILABLE.values()):
+        review = {**payload,'plano_a_revisar':result,
+                  'tarefa':'Confira se existe uma consulta executável para o pedido original. '
+                           'Considere também os recursos deputado_* e os votos nominais recentes. '
+                           'Não remova restrições, nem troque uma métrica por outra. Se faltar nome ou ID, '
+                           'deixe o campo vazio para esclarecimento. Se a informação não existe, mantenha a limitação.'}
+        revised,info=model(instructions,review,SCHEMA)
+        if revised:
+            candidate=QueryPlan.model_validate(json.loads(revised)).model_dump()
+            if candidate['temas']:
+                result=candidate
+                interpretation={**info,'replanejamento_limitado':True}
+    if not result['deputado'] and previous.get('deputado') and (
+            result['continua_contexto'] or re.search(r'\b(?:ela|ele|dela|dele)\b',short)):
+        if result['recurso'].startswith('deputado_') or set(result['temas']) <= {'votacoes','frequencia','despesas','projetos'}:
+            result['deputado']=previous['deputado']
     controls_reply=listing_controls(short,result,previous)
     from .referencias_proposta import normalize_latest
     latest_explanation=normalize_latest(short,result,previous)
@@ -127,6 +163,13 @@ def plan(data):
         result['recurso']=previous['recurso']
     if 'dados_legislativos' in result['temas']:
         result,interpretation=plan_data(question,result,previous,model,data['prompt'],payload,interpretation)
+        if result['recurso']=='deputado_orgaos':
+            result['somente_comissoes']=bool(
+                (re.search(r'\bcomiss(?:ao|oes)\b',short) or
+                 (previous.get('somente_comissoes') and result['continua_contexto']))
+                and not re.search(r'\b(?:orgaos?|bancadas?|secretarias?)\b',short))
+            if previous.get('recurso')!='deputado_orgaos' and not calendar_period(short,previous,today) and not re.search(r'\b(?:hoje|ontem|semana|periodo|dias|meses|mesmo|mesma)\b|\d{1,2}/|\d{4}-',short):
+                result.update(ano=0,mes=0,data_inicio='',data_fim='')
         return {'pergunta':question,'plano':result,'interpretacao':interpretation}
     # IDs explicitly supplied by the reader are authoritative.
     selected = re.search(r"\b\d{3,}-\d+\b",question)
@@ -137,14 +180,18 @@ def plan(data):
             result.update({key:previous.get(key,"") for key in ("uf","deputado","proposta")})
             result["temas"] = ["votacoes"]
     plain = normalize("NFKD",question.casefold()).encode("ascii","ignore").decode()
-    today = date.today()
     if is_period_reply(plain) and previous.get("temas"):
         result.update({k:previous[k] for k in FIELDS if k in previous})
+        result.update(data_inicio='',data_fim='')
+        result['nao_suportado']=[reason for reason in result['nao_suportado']
+                                 if not reason.startswith('Para esses indicadores individuais')]
     filters, filter_reply = explicit_filters(plain,previous)
     if filter_reply and previous.get("temas"):
         result.update({k:previous[k] for k in FIELDS if k in previous})
     result.update(filters)
     recent_reply=normalize_recent(plain,result,previous,preserve=is_period_reply(plain) or filter_reply)
+    if controls_reply and previous.get('somente_projetos'):
+        result['somente_projetos']=True
     reference = re.search(r"\b(pl|pec|plp|pdl)\s*(\d+)\s*/\s*(\d{4})\b",plain)
     if reference and re.search(r"\b(explique|explica|resuma|resumo|ementa|o que propoe|do que trata)\b",plain):
         result.update(temas=["proposta"],operacao="consulta",proposta=f"{reference[1].upper()} {reference[2]}/{reference[3]}",
@@ -178,6 +225,15 @@ def plan(data):
                                     else "faltas_justificadas" if "justificad" in plain else "total_faltas_em_dias")
     result["partido"] = result["partido"].strip().upper()
     result["uf"] = result["uf"].strip().upper()
+    if result['deputado'] and result['operacao']=='consulta' and set(result['temas']) & {'frequencia','despesas','projetos'}:
+        if re.search(r'\b(hoje|ontem|semana)\b',plain) or result['data_inicio'] and result['data_inicio']==result['data_fim']:
+            result['nao_suportado']=result['nao_suportado'][:11]+['Para esses indicadores individuais tenho totais por mês ou ano. Qual período deseja consultar?']
+        elif not result['ano']:
+            result['ano']=today.year
+    if result['temas']==['votacoes'] and result['operacao']=='recentes' and re.search(r'\bhoje\b',plain):
+        if not re.search(r'\b(desde|entre|ate|ontem|semana|mes|ano)\b',plain):
+            result.update(data_inicio=today.isoformat(),data_fim=today.isoformat(),
+                          somente_projetos=bool(re.search(r'\bprojetos?\b',plain)))
     result=ExecutionContext.model_validate(result).model_dump()
     return {"pergunta":question,"plano":result,"interpretacao":interpretation}
 
@@ -191,7 +247,10 @@ def validate(data):
     topics = set(p["temas"])
     issues = problems(p)
     if issues:
-        return {**data,"esclarecimento":"Esta consulta exige um recurso ainda indisponível: " + "; ".join(issues) + ". Reformule usando os campos do catálogo."}
+        message = ' '.join(dict.fromkeys(issues))
+        if p.get('deputado') and not message.endswith('?'):
+            message += '\nPosso consultar presenças, despesas, PLs, votos nominais, comissões e discursos dessa pessoa.'
+        return {**data,"esclarecimento":message}
     question = ""
     if not topics:
         question = "Você pode consultar frequência, despesas, projetos e votações, além de perfil e profissão de deputados, tramitações, comissões, eventos, partidos e frentes. O que deseja saber?"
@@ -241,13 +300,15 @@ def format_result(data):
         response=format_catalog(next(v['dados'] for v in evidence.values() if isinstance(v.get('dados'),dict) and v['dados'].get('tipo_resultado')=='catalogo'))
     elif "consulta" in evidence and "indisponivel" in evidence["consulta"] and data["plano"].get("operacao") in ("maiores","menores","sem_faltas"):
         response = "Não foi possível concluir a comparação com a fonte oficial agora. Tente novamente em instantes."
+    elif isinstance(choices,dict) and 'dia' in choices and 'recentes' in choices:
+        response=format_daily(choices)
     elif isinstance(choices,dict) and 'recentes' in choices:
         d=choices
         lines=[f"{i}. {item.get('proposta') or 'Objeto não informado na listagem'} — {item['data']} · {item['siglaOrgao']} · votação {item['id']}\n   {item['descricao']}" for i,item in enumerate(d['recentes'],1)]
         response=f"{len(lines)} resultados recentes · {d['periodo']} · {d['escopo']}.\n{d['criterio']}\n"+'\n'.join(lines)
         if not lines:response+='Nenhum resultado identificado nesse recorte.'
         if not d['cobertura_completa']:response+=f"\nCobertura parcial: {d['detalhes_indisponiveis']} detalhes indisponíveis; {d['registros_examinados']} registros examinados. Não é possível garantir a lista completa dos últimos resultados."
-        response+='\nVocê pode pedir “como votaram na primeira?” ou informar o ID de uma votação.'
+        if lines:response+='\nVocê pode pedir “como votaram na primeira?” ou informar o ID de uma votação.'
     elif len(evidence)==1 and comparisons:
         d = comparisons[0]
         lines = []

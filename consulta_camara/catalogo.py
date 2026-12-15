@@ -19,7 +19,7 @@ CATALOG = {
   "unidade":"voto nominal por decisão ou listagem cronológica de votações e propostas relacionadas",
   "fontes":["https://dadosabertos.camara.leg.br/api/v2/proposicoes/{id}/votacoes",
             "https://dadosabertos.camara.leg.br/api/v2/votacoes/{id}/votos"],
-  "regra":"recentes lista sem exigir ID, usa por padrão os últimos 30 dias e até 20 resultados; agrupamento por proposta usa proposicoesAfetadas dos detalhes oficiais. Consulta nominal continua exigindo decisão. Uma proposta pode ter várias decisões; relação não comprova aprovação integral."},
+  "regra":"recentes com deputado lista seus votos nominais por período, sem exigir ID. Sem período usa os últimos 30 dias. Para uma proposta específica use consulta, escolha uma decisão e mantenha o deputado. Uma proposta pode ter várias decisões. Relação não comprova aprovação integral."},
  "proposta":{"operacoes":["consulta","explicar_recente"],"filtros":["proposta","deputado"],"unidade":"explicação da ementa; explicar_recente seleciona PL do deputado por data de apresentação, não por data de assinatura",
   "fontes":["https://dadosabertos.camara.leg.br/api/v2/proposicoes","https://dadosabertos.camara.leg.br/api/v2/proposicoes/{id}"],
   "regra":"Referência deve conter tipo, número e ano. Texto integral não é analisado."}
@@ -52,8 +52,10 @@ def problems(plan):
         for key in ("uf","sexo","partido"):
             if plan.get(key) and key not in spec["filtros"]:
                 errors.append("Filtro "+key+" indisponível para "+topic)
-    if plan.get('operacao')=='recentes' and any(plan.get(k) for k in ('uf','sexo','partido','deputado')):
-        errors.append('Listagem recente por deputado, UF, sexo ou partido ainda indisponível; consulte os votos de uma decisão para esses filtros')
+    if plan.get('operacao')=='recentes' and any(plan.get(k) for k in ('uf','sexo','partido')):
+        errors.append('Posso listar votos recentes de uma pessoa. Para filtrar por UF, sexo ou partido, escolha uma votação.')
+    if plan.get('operacao')=='recentes' and plan.get('deputado') and (plan.get('proposta') or plan.get('somente_projetos') or plan.get('agrupar_por_proposta')):
+        errors.append('Para conferir o voto em um projeto específico, informe a referência, por exemplo PL 120/2024.')
     if plan.get('orgao') and (plan.get('operacao')!='recentes' or plan['orgao']!='PLEN'):
         errors.append('Filtro de órgão disponível somente para listagem recente do plenário (PLEN)')
     errors.extend(plan.get("nao_suportado",[]))

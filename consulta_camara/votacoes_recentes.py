@@ -20,6 +20,9 @@ def intervals(plan):
     return [(start,date(start.year,12,31)),(date(end.year,1,1),end)][::-1] if start.year!=end.year else [(start,end)]
 
 def recent_votes(plan):
+    if plan.get('data_inicio') and plan['data_inicio']==plan.get('data_fim'):
+        from .votacoes_dia import daily_votes
+        return daily_votes(plan,fetch,provenance)
     limit=plan['limite'];group=plan.get('agrupar_por_proposta',False)
     selected=[];seen=set();visited=set();scanned=0;unavailable=0;complete=True;sources=[];detail_sources=[]
     ranges=intervals(plan)

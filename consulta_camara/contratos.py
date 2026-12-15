@@ -31,6 +31,9 @@ class QueryPlan(BaseModel):
     mes: int = Field(default=0,ge=0,le=12)
 
 class ExecutionContext(QueryPlan):
+    somente_comissoes: bool = False
+    somente_projetos: bool = False
+    relator_dia: str = Field(default='',max_length=120)
     recurso_pendente: str = Field(default='',max_length=40)
     aguardando_selecao: bool = False
     referencias: list[dict[str,Any]] = Field(default_factory=list,max_length=20)
