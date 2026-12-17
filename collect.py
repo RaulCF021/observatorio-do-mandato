@@ -40,6 +40,25 @@ def records(raw):
 def bulk(name):
     return records(download(f"{BASE}/arquivos/{name}/csv/{name}-{YEAR}.csv"))
 
+def report_count(markup, member, year):
+    """O link do total identifica o relator e o período mesmo com ajuda no título."""
+    from urllib.parse import unquote_plus
+    target = rf'\brelatores\.ideCadastro:\s*{int(member)}\b'
+    period = rf'\brelatores\.dataInicioRelator:\s*\[{year}-01-01\s+TO\s+{year}-12-31\]'
+    links = re.finditer(r"""<a\b[^>]*?\bhref\s*=\s*(["'])([^"']*)\1[^>]*>\s*(\d+(?:\.\d{3})*)\s*</a>""",
+                        markup, re.I)
+    for link in links:
+        query = unquote_plus(html.unescape(link[2]))
+        if re.search(target,query) and re.search(period,query):
+            return int(link[3].replace('.',''))
+    # Um zero explícito no perfil do ano não possui link. Não avance para outro item.
+    if f"/deputados/{member}/presenca-plenario/{year}" in markup:
+        for block in re.findall(r'<li\b[^>]*class="atuacao__item"[^>]*>(.*?)</li>',markup,re.S):
+            if (re.search(r'class="atuacao__tipo">\s*relatadas\b',block,re.I)
+                    and re.search(r'<span class="atuacao__quantidade">\s*0\s*</span>',block)):
+                return 0
+    return None
+
 def official_profile(m):
     key = f"/deputados/{m['id']}/presenca-plenario/{YEAR}"
     try:
@@ -49,9 +68,9 @@ def official_profile(m):
             values = re.findall(r'class="presencas__qtd">\s*(\d+)\s+dias?\s*<',segment)
             if len(values)==3 and "Ausências justificadas" in segment and "Ausências não justificadas" in segment:
                 m["present"],m["justified"],m["absent"] = map(int,values)
-        match = re.search(r'>relatadas</span>\s*<a[^>]*href="([^"]*)"[^>]*>\s*([\d.]+)\s*</a>',markup)
-        if match and str(YEAR) in html.unescape(match[1]):
-            m["reports"] = int(match[2].replace(".",""))
+        count = report_count(markup, m['id'], YEAR)
+        if count is not None:
+            m["reports"] = count
     except (OSError, HTTPException):
         pass  # Missing fields are explicitly unavailable in the interface.
 

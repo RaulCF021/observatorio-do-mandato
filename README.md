@@ -66,6 +66,10 @@ O proxy recebeu apenas um hostname novo. As rotas anteriores foram comparadas, o
 
 ## Painéis atualizados automaticamente na VPS
 
+**Relatorias da Câmara** — Em `collect.py`, `report_count` confere o deputado e o período no link das propostas relatadas. A Câmara exibe o zero sem link. O coletor só registra zero quando o valor aparece explicitamente no item “relatadas” do perfil do deputado e ano consultados. Se faltar evidência, o campo fica indisponível. Os testes estão em `tests/test_report_count.py`.
+
+Se nenhuma relatoria positiva for encontrada no lote, `verify_release.py` impede a publicação conjunta. Confira os logs de `coleta`, compare o HTML oficial com o teste e verifique `/datasets/status.json` e `/datasets/current.json` após a nova coleta. A edição anterior continua pública até a validação das duas Casas.
+
 O coletor `observatorio-coleta-1` consulta Câmara e Senado às **00h30, 06h30, 12h30 e 18h30, no horário de Brasília**, independentemente do PC. Ele executa Python, sem chamar IA. A configuração Docker reinicia o agendador após reinício do servidor. Não precisa de n8n. [Operação detalhada](ATUALIZACAO.md).
 
 ```text
